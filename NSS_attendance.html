@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus University — Shape Tomorrow</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy: #050d1a;
+    --navy-mid: #0a1628;
+    --navy-light: #0f2044;
+    --cyan: #00f5ff;
+    --electric: #00c8ff;
+    --violet: #8b5cf6;
+    --magenta: #f0abfc;
+    --gold: #fbbf24;
+    --white: #f0f6ff;
+    --glass: rgba(0,200,255,0.07);
+    --glass-border: rgba(0,245,255,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease;
+    box-shadow: 0 0 20px var(--cyan), 0 0 40px var(--cyan);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,245,255,0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.15s ease;
+  }
+
+  /* Animated starfield background */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Grid overlay */
+  .grid-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ──────── NAVBAR ──────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 72px;
+    background: rgba(5,13,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .logo-icon {
+    width: 42px; height: 42px;
+    position: relative;
+  }
+
+  .logo-icon svg { width: 100%; height: 100%; }
+
+  .logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--white);
+    text-transform: uppercase;
+  }
+
+  .logo-sub {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    display: block;
+    margin-top: -3px;
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,246,255,0.65);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--cyan);
+    transition: width 0.3s ease;
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .btn-login {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--cyan);
+    border: none;
+    padding: 10px 28px;
+    cursor: pointer;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-login::before {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.4s ease;
+  }
+
+  .btn-login:hover {
+    background: var(--white);
+    box-shadow: 0 0 30px var(--cyan), 0 0 60px rgba(0,245,255,0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-login:hover::before { left: 100%; }
+
+  /* ──────── HERO SLIDER ──────── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .slides-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.9s cubic-bezier(0.77,0,0.175,1);
+  }
+
+  .slide {
+    min-width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-bg {
+    position: absolute; inset: 0;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.08);
+    transition: transform 8s ease;
+  }
+
+  .slide.active .slide-bg { transform: scale(1.0); }
+
+  /* Gradient overlays for each slide */
+  .slide::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(5,13,26,0.85) 0%,
+      rgba(5,13,26,0.5) 50%,
+      rgba(5,13,26,0.75) 100%
+    );
+    z-index: 1;
+  }
+
+  /* Slide images using CSS gradients + SVG as placeholders */
+  .slide:nth-child(1) .slide-bg {
+    background: 
+      linear-gradient(135deg, #0a1628 0%, #051033 40%, #0d0533 100%),
+      url("data:image/svg+xml,%3Csvg width='800' height='600' xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%230a1628' width='800' height='600'/%3E%3Ccircle cx='600' cy='150' r='300' fill='%23001a4a' opacity='0.8'/%3E%3Cpath d='M0 400 Q400 200 800 400' stroke='%2300c8ff' stroke-width='2' fill='none' opacity='0.4'/%3E%3C/svg%3E");
+    background-image:
+      radial-gradient(ellipse at 70% 30%, rgba(0,200,255,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 80%, rgba(139,92,246,0.2) 0%, transparent 50%),
+      linear-gradient(135deg, #050d1a 0%, #0a1a3a 100%);
+  }
+
+  .slide:nth-child(2) .slide-bg {
+    background-image:
+      radial-gradient(ellipse at 30% 60%, rgba(0,200,255,0.2) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(240,171,252,0.2) 0%, transparent 50%),
+      linear-gradient(220deg, #050d1a 0%, #12082a 100%);
+  }
+
+  .slide:nth-child(3) .slide-bg {
+    background-image:
+      radial-gradient(ellipse at 50% 50%, rgba(251,191,36,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 10% 30%, rgba(0,200,255,0.2) 0%, transparent 50%),
+      linear-gradient(45deg, #050d1a 0%, #0d1a08 100%);
+  }
+
+  .slide:nth-child(4) .slide-bg {
+    background-image:
+      radial-gradient(ellipse at 60% 40%, rgba(139,92,246,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 70%, rgba(0,245,255,0.15) 0%, transparent 50%),
+      linear-gradient(300deg, #050d1a 0%, #0a0a2a 100%);
+  }
+
+  /* 3D architectural elements in slides */
+  .slide-decor {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    padding: 0 40px;
+  }
+
+  .slide-tag {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease 0.2s;
+  }
+
+  .slide.active .slide-tag { opacity: 1; transform: translateY(0); }
+
+  .slide-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(36px, 6vw, 80px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.9s ease 0.4s;
+  }
+
+  .slide.active .slide-title { opacity: 1; transform: translateY(0); }
+
+  .slide-title span {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--cyan);
+  }
+
+  .slide-desc {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: 1px;
+    color: rgba(240,246,255,0.7);
+    max-width: 600px;
+    margin: 0 auto 36px;
+    line-height: 1.6;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.9s ease 0.6s;
+  }
+
+  .slide.active .slide-desc { opacity: 1; transform: translateY(0); }
+
+  .slide-actions {
+    display: flex; align-items: center; justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.9s ease 0.8s;
+  }
+
+  .slide.active .slide-actions { opacity: 1; transform: translateY(0); }
+
+  .btn-primary {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--navy);
+    background: var(--cyan);
+    border: none;
+    padding: 16px 40px;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 0 30px rgba(0,245,255,0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 50px rgba(0,245,255,0.6);
+  }
+
+  .btn-outline {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: transparent;
+    border: 1px solid rgba(0,245,255,0.5);
+    padding: 16px 40px;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-outline:hover {
+    background: rgba(0,245,255,0.1);
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,245,255,0.3), inset 0 0 20px rgba(0,245,255,0.05);
+    transform: translateY(-3px);
+  }
+
+  /* Slider controls */
+  .slider-nav {
+    position: absolute;
+    bottom: 48px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex; gap: 10px; align-items: center;
+  }
+
+  .slide-dot {
+    width: 32px; height: 2px;
+    background: rgba(0,245,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .slide-dot.active {
+    background: var(--cyan);
+    width: 60px;
+    box-shadow: 0 0 10px var(--cyan);
+  }
+
+  .slider-arrows {
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    width: 100%;
+    display: flex; justify-content: space-between;
+    padding: 0 32px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .arrow-btn {
+    width: 52px; height: 52px;
+    border: 1px solid rgba(0,245,255,0.3);
+    background: rgba(5,13,26,0.6);
+    backdrop-filter: blur(10px);
+    color: var(--cyan);
+    font-size: 20px;
+    cursor: pointer;
+    pointer-events: all;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s ease;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .arrow-btn:hover {
+    background: rgba(0,245,255,0.15);
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,245,255,0.3);
+  }
+
+  /* Progress bar */
+  .slide-progress {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: var(--cyan);
+    z-index: 10;
+    box-shadow: 0 0 8px var(--cyan);
+    animation: progress 5s linear infinite;
+  }
+
+  @keyframes progress {
+    from { width: 0%; }
+    to { width: 100%; }
+  }
+
+  /* Floating particles in hero */
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: floatUp linear infinite;
+    opacity: 0;
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(0) translateX(0); }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(-100vh) translateX(var(--drift,20px)); }
+  }
+
+  /* Holographic line decorations */
+  .holo-lines {
+    position: absolute; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .holo-line {
+    position: absolute;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    animation: scanLine 4s ease-in-out infinite;
+  }
+
+  @keyframes scanLine {
+    0%, 100% { opacity: 0; top: -5%; }
+    50% { opacity: 0.4; top: 105%; }
+  }
+
+  /* ──────── STATS BAR ──────── */
+  .stats-bar {
+    position: relative;
+    z-index: 2;
+    background: rgba(10,22,40,0.9);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 28px 80px;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px);
+  }
+
+  .stat-item {
+    text-align: center;
+    position: relative;
+  }
+
+  .stat-item::after {
+    content: '';
+    position: absolute; right: -40px; top: 50%;
+    transform: translateY(-50%);
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--glass-border), transparent);
+  }
+
+  .stat-item:last-child::after { display: none; }
+
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--cyan);
+    display: block;
+    line-height: 1;
+    margin-bottom: 4px;
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,246,255,0.5);
+  }
+
+  /* ──────── DEPARTMENTS ──────── */
+  .section {
+    position: relative;
+    z-index: 2;
+    padding: 100px 80px;
+  }
+
+  .section-header {
+    margin-bottom: 64px;
+    position: relative;
+  }
+
+  .section-eyebrow {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-eyebrow::before {
+    content: '';
+    display: block;
+    width: 32px; height: 1px;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--white);
+  }
+
+  .section-title em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--cyan);
+  }
+
+  /* Department cards - 3D perspective */
+  .dept-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .dept-card {
+    position: relative;
+    padding: 36px;
+    border: 1px solid rgba(0,245,255,0.12);
+    background: rgba(10,22,40,0.6);
+    backdrop-filter: blur(20px);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    transform-style: preserve-3d;
+  }
+
+  .dept-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .dept-card:hover {
+    border-color: rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.05);
+    transform: translateY(-8px) rotateX(2deg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(0,245,255,0.1);
+  }
+
+  .dept-card:hover::before { transform: scaleX(1); }
+
+  .dept-icon {
+    width: 56px; height: 56px;
+    border: 1px solid rgba(0,245,255,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 24px;
+    position: relative;
+    transition: all 0.4s ease;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .dept-card:hover .dept-icon {
+    background: rgba(0,245,255,0.1);
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,245,255,0.3);
+  }
+
+  .dept-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .dept-desc {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(240,246,255,0.55);
+    margin-bottom: 24px;
+  }
+
+  .dept-link {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 8px;
+    transition: gap 0.3s ease;
+  }
+
+  .dept-link:hover { gap: 14px; }
+
+  .dept-num {
+    position: absolute;
+    top: 20px; right: 24px;
+    font-family: 'Orbitron', monospace;
+    font-size: 48px;
+    font-weight: 900;
+    color: rgba(0,245,255,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* ──────── CTA BAND ──────── */
+  .cta-band {
+    position: relative;
+    z-index: 2;
+    margin: 0 80px;
+    padding: 64px 80px;
+    border: 1px solid rgba(0,245,255,0.15);
+    background: linear-gradient(135deg, rgba(0,200,255,0.06) 0%, rgba(139,92,246,0.06) 100%);
+    display: flex; align-items: center; justify-content: space-between;
+    overflow: hidden;
+    gap: 40px;
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 8px,
+      rgba(0,245,255,0.015) 8px,
+      rgba(0,245,255,0.015) 9px
+    );
+    pointer-events: none;
+  }
+
+  .cta-text h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 3vw, 36px);
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .cta-text p {
+    font-size: 16px;
+    color: rgba(240,246,255,0.6);
+    letter-spacing: 0.5px;
+  }
+
+  .cta-actions { display: flex; gap: 16px; flex-shrink: 0; }
+
+  /* ──────── EVENTS TICKER ──────── */
+  .events-ticker {
+    position: relative;
+    z-index: 2;
+    background: rgba(0,200,255,0.06);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    padding: 14px 0;
+    overflow: hidden;
+    margin-top: 80px;
+    display: flex; align-items: center;
+  }
+
+  .ticker-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--navy);
+    background: var(--cyan);
+    padding: 6px 20px;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    flex-shrink: 0;
+    white-space: nowrap;
+    z-index: 1;
+    position: relative;
+    box-shadow: 4px 0 20px rgba(0,245,255,0.5);
+  }
+
+  .ticker-track {
+    display: flex; gap: 60px;
+    animation: ticker 25s linear infinite;
+    white-space: nowrap;
+    padding-left: 40px;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: rgba(240,246,255,0.65);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .ticker-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan);
+  }
+
+  /* ──────── FOOTER ──────── */
+  footer {
+    position: relative;
+    z-index: 2;
+    padding: 64px 80px 40px;
+    border-top: 1px solid var(--glass-border);
+    margin-top: 100px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 48px;
+  }
+
+  .footer-brand .logo-text {
+    font-size: 18px;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .footer-about {
+    font-size: 14px;
+    line-height: 1.7;
+    color: rgba(240,246,255,0.45);
+    max-width: 300px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; }
+
+  .footer-col ul li {
+    margin-bottom: 10px;
+  }
+
+  .footer-col ul a {
+    font-size: 14px;
+    color: rgba(240,246,255,0.5);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .footer-col ul a:hover { color: var(--cyan); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(0,245,255,0.08);
+    padding-top: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: rgba(240,246,255,0.3);
+    letter-spacing: 1px;
+  }
+
+  /* LOGIN MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(5,13,26,0.92);
+    backdrop-filter: blur(20px);
+    z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    width: 480px;
+    border: 1px solid var(--glass-border);
+    background: rgba(10,22,40,0.95);
+    padding: 56px 48px;
+    position: relative;
+    transform: translateY(30px) scale(0.96);
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    clip-path: polygon(20px 0%, 100% 0%, calc(100% - 20px) 100%, 0% 100%);
+  }
+
+  .modal-overlay.open .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--violet), var(--cyan), var(--magenta));
+    box-shadow: 0 0 20px var(--cyan);
+  }
+
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    background: none; border: none; color: rgba(240,246,255,0.4);
+    font-size: 20px; cursor: pointer;
+    transition: color 0.2s ease;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .modal-close:hover { color: var(--cyan); }
+
+  .modal-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .modal-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .modal-sub {
+    font-size: 14px;
+    color: rgba(240,246,255,0.5);
+    margin-bottom: 36px;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,246,255,0.5);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: rgba(0,245,255,0.04);
+    border: 1px solid rgba(0,245,255,0.15);
+    color: var(--white);
+    padding: 14px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    outline: none;
+    transition: all 0.3s ease;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  .form-input::placeholder { color: rgba(240,246,255,0.2); }
+
+  .form-input:focus {
+    border-color: var(--cyan);
+    background: rgba(0,245,255,0.07);
+    box-shadow: 0 0 20px rgba(0,245,255,0.1);
+  }
+
+  .modal-footer-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(240,246,255,0.4);
+  }
+
+  .modal-footer-link a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+
+  /* 3D floating shapes */
+  .shape-3d {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1;
+    animation: rotate3d linear infinite;
+  }
+
+  @keyframes rotate3d {
+    from { transform: rotateY(0deg) rotateX(0deg); }
+    to { transform: rotateY(360deg) rotateX(180deg); }
+  }
+
+  /* Glitch effect on logo */
+  @keyframes glitch {
+    0%, 94%, 100% { text-shadow: none; transform: none; }
+    95% {
+      text-shadow: -2px 0 var(--magenta), 2px 0 var(--cyan);
+      transform: skew(-0.5deg);
+    }
+    97% {
+      text-shadow: 2px 0 var(--magenta), -2px 0 var(--cyan);
+      transform: skew(0.5deg);
+    }
+  }
+
+  .logo-text { animation: glitch 6s ease infinite; }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .dept-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .section { padding: 60px 24px; }
+    .stats-bar { padding: 24px 32px; flex-wrap: wrap; gap: 24px; }
+    .stat-item::after { display: none; }
+    .dept-grid { grid-template-columns: 1fr; }
+    .cta-band { margin: 0 24px; padding: 40px 32px; flex-direction: column; text-align: center; }
+    .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+    footer { padding: 48px 24px 32px; }
+    .modal { width: 90vw; padding: 48px 32px; }
+  }
+
+  /* Scan animation for cards */
+  @keyframes scanEffect {
+    0%, 100% { top: -100%; }
+    50% { top: 200%; }
+  }
+
+  .dept-card .scan-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(0,245,255,0.04), transparent);
+    pointer-events: none;
+    top: -100%;
+  }
+
+  .dept-card:hover .scan-line {
+    animation: scanEffect 1.5s ease infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<canvas id="starfield"></canvas>
+<div class="grid-overlay"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="21,2 40,12 40,30 21,40 2,30 2,12" fill="none" stroke="#00f5ff" stroke-width="1.5"/>
+        <polygon points="21,8 34,15 34,27 21,34 8,27 8,15" fill="none" stroke="#00f5ff" stroke-width="0.5" opacity="0.5"/>
+        <line x1="21" y1="2" x2="21" y2="8" stroke="#00f5ff" stroke-width="1"/>
+        <line x1="40" y1="12" x2="34" y2="15" stroke="#00f5ff" stroke-width="1"/>
+        <line x1="40" y1="30" x2="34" y2="27" stroke="#00f5ff" stroke-width="1"/>
+        <line x1="21" y1="40" x2="21" y2="34" stroke="#00f5ff" stroke-width="1"/>
+        <line x1="2" y1="30" x2="8" y2="27" stroke="#00f5ff" stroke-width="1"/>
+        <line x1="2" y1="12" x2="8" y2="15" stroke="#00f5ff" stroke-width="1"/>
+        <circle cx="21" cy="21" r="5" fill="#00f5ff" opacity="0.9"/>
+        <circle cx="21" cy="21" r="8" fill="none" stroke="#00f5ff" stroke-width="0.5" stroke-dasharray="2 3" opacity="0.6"/>
+      </svg>
+    </div>
+    <div>
+      <span class="logo-text">NEXUS</span>
+      <span class="logo-sub">University</span>
+    </div>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#campus">Campus</a></li>
+    <li><a href="#admissions">Admissions</a></li>
+    <li><a href="#news">News</a></li>
+  </ul>
+
+  <button class="btn-login" onclick="openModal()">⬡ PORTAL LOGIN</button>
+</nav>
+
+<!-- HERO SLIDER -->
+<section class="hero">
+  <div class="slides-container" id="slidesContainer">
+
+    <!-- Slide 1 -->
+    <div class="slide active" id="slide0">
+      <div class="slide-bg"></div>
+      <div class="holo-lines">
+        <div class="holo-line" style="width:60%;left:20%;animation-delay:0s;"></div>
+        <div class="holo-line" style="width:40%;left:40%;animation-delay:2s;"></div>
+      </div>
+      <div class="slide-decor">
+        <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.15">
+          <defs>
+            <radialGradient id="g1" cx="70%" cy="30%">
+              <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="70%" cy="30%" rx="400" ry="300" fill="url(#g1)"/>
+          <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#00f5ff" stroke-width="0.5" stroke-dasharray="8 16" opacity="0.3"/>
+          <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#00f5ff" stroke-width="0.5" stroke-dasharray="8 16" opacity="0.2"/>
+          <circle cx="70%" cy="30%" r="200" fill="none" stroke="#00f5ff" stroke-width="0.5" stroke-dasharray="4 8" opacity="0.4"/>
+          <circle cx="70%" cy="30%" r="120" fill="none" stroke="#8b5cf6" stroke-width="0.5" stroke-dasharray="2 6" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="hero-content">
+        <div class="slide-tag">2025–2026 Admissions Open</div>
+        <h1 class="slide-title">ENGINEER<br><span>THE FUTURE</span><br>TODAY</h1>
+        <p class="slide-desc">Where quantum minds meet exponential ambition. Ranked #1 in emerging technology education globally.</p>
+        <div class="slide-actions">
+          <a href="#" class="btn-primary">Apply Now →</a>
+          <a href="#" class="btn-outline">Explore Campus</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide" id="slide1">
+      <div class="slide-bg"></div>
+      <div class="slide-decor">
+        <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.2">
+          <defs>
+            <radialGradient id="g2" cx="20%" cy="60%">
+              <stop offset="0%" stop-color="#f0abfc" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="20%" cy="60%" rx="350" ry="250" fill="url(#g2)"/>
+          <polygon points="80%,20% 95%,50% 80%,80% 65%,50%" fill="none" stroke="#f0abfc" stroke-width="1" stroke-dasharray="5 10" opacity="0.4"/>
+          <circle cx="20%" cy="60%" r="180" fill="none" stroke="#f0abfc" stroke-width="0.5" stroke-dasharray="3 9" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="hero-content">
+        <div class="slide-tag">World-Class Research Facilities</div>
+        <h1 class="slide-title">DISCOVER<br><span>BEYOND</span><br>LIMITS</h1>
+        <p class="slide-desc">12 research institutes. $2.4B in annual grants. Breakthroughs that redefine human possibility.</p>
+        <div class="slide-actions">
+          <a href="#" class="btn-primary">Our Research →</a>
+          <a href="#" class="btn-outline">Meet Faculty</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide" id="slide2">
+      <div class="slide-bg"></div>
+      <div class="slide-decor">
+        <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.2">
+          <defs>
+            <radialGradient id="g3" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="50%" cy="50%" rx="500" ry="350" fill="url(#g3)"/>
+          <rect x="30%" y="20%" width="40%" height="60%" rx="4" fill="none" stroke="#fbbf24" stroke-width="0.5" stroke-dasharray="6 12" opacity="0.4"/>
+          <circle cx="50%" cy="50%" r="150" fill="none" stroke="#fbbf24" stroke-width="0.5" opacity="0.3"/>
+        </svg>
+      </div>
+      <div class="hero-content">
+        <div class="slide-tag">Global Impact. Local Roots.</div>
+        <h1 class="slide-title">LEAD WITH<br><span>PURPOSE</span><br>& POWER</h1>
+        <p class="slide-desc">Join 180,000 alumni across 94 countries shaping industries, governments, and societies.</p>
+        <div class="slide-actions">
+          <a href="#" class="btn-primary">Alumni Stories →</a>
+          <a href="#" class="btn-outline">Our Rankings</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide" id="slide3">
+      <div class="slide-bg"></div>
+      <div class="slide-decor">
+        <svg width="100%" height="100%" style="position:absolute;inset:0;opacity:0.2">
+          <defs>
+            <radialGradient id="g4" cx="75%" cy="45%">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="75%" cy="45%" rx="380" ry="280" fill="url(#g4)"/>
+          <path d="M 75% 0 L 100% 50% L 75% 100% L 50% 50% Z" fill="none" stroke="#8b5cf6" stroke-width="0.5" stroke-dasharray="4 10" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="hero-content">
+        <div class="slide-tag">Scholarship & Innovation Fund</div>
+        <h1 class="slide-title">YOUR VISION<br><span>OUR</span><br>MISSION</h1>
+        <p class="slide-desc">100% scholarship programs. AI-powered learning. No barriers between you and your destiny.</p>
+        <div class="slide-actions">
+          <a href="#" class="btn-primary">View Scholarships →</a>
+          <a href="#" class="btn-outline">Take a Tour</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Arrows -->
+  <div class="slider-arrows">
+    <button class="arrow-btn" onclick="prevSlide()">&#8592;</button>
+    <button class="arrow-btn" onclick="nextSlide()">&#8594;</button>
+  </div>
+
+  <!-- Dots -->
+  <div class="slider-nav" id="sliderNav">
+    <div class="slide-dot active" onclick="goToSlide(0)"></div>
+    <div class="slide-dot" onclick="goToSlide(1)"></div>
+    <div class="slide-dot" onclick="goToSlide(2)"></div>
+    <div class="slide-dot" onclick="goToSlide(3)"></div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="slide-progress" id="slideProgress"></div>
+
+  <!-- Floating particles -->
+  <div id="heroParticles"></div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num" data-count="48000">0</span>
+    <span class="stat-label">Students Enrolled</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="200">0</span>
+    <span class="stat-label">Academic Programs</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="94">0</span>
+    <span class="stat-label">Countries Represented</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="98">0</span>
+    <span class="stat-label">% Placement Rate</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="1893">0</span>
+    <span class="stat-label">Year Founded</span>
+  </div>
+</div>
+
+<!-- DEPARTMENTS -->
+<section class="section" id="programs">
+  <div class="section-header">
+    <div class="section-eyebrow">Academic Departments</div>
+    <h2 class="section-title">FORGE YOUR<br><em>DISCIPLINE</em></h2>
+  </div>
+  <div class="dept-grid">
+    <div class="dept-card">
+      <div class="scan-line"></div>
+      <div class="dept-num">01</div>
+      <div class="dept-icon">⬡</div>
+      <div class="dept-name">Quantum Computing</div>
+      <p class="dept-desc">Pioneer the next computing paradigm. Our lab houses the world's 5th most powerful quantum processor.</p>
+      <a href="#" class="dept-link">Explore Program <span>→</span></a>
+    </div>
+    <div class="dept-card">
+      <div class="scan-line"></div>
+      <div class="dept-num">02</div>
+      <div class="dept-icon">◈</div>
+      <div class="dept-name">AI & Machine Learning</div>
+      <p class="dept-desc">Train with the architects of tomorrow's AI. 40 PhDs on staff, direct industry pipeline to global tech leaders.</p>
+      <a href="#" class="dept-link">Explore Program <span>→</span></a>
+    </div>
+    <div class="dept-card">
+      <div class="scan-line"></div>
+      <div class="dept-num">03</div>
+      <div class="dept-icon">◇</div>
+      <div class="dept-name">Bioengineering</div>
+      <p class="dept-desc">Where life science meets engineering precision. CRISPR labs, bioreactor suites, and proteomics research.</p>
+      <a href="#" class="dept-link">Explore Program <span>→</span></a>
+    </div>
+    <div class="dept-card">
+      <div class="scan-line"></div>
+      <div class="dept-num">04</div>
+      <div class="dept-icon">○</div>
+      <div class="dept-name">Space & Astrophysics</div>
+      <p class="dept-desc">Our observatory sits at 3,800m altitude. Direct NASA and ESA research partnerships since 1968.</p>
+      <a href="#" class="dept-link">Explore Program <span>→</span></a>
+    </div>
+    <div class="dept-card">
+      <div class="scan-line"></div>
+      <div class="dept-num">05</div>
+      <div class="dept-icon">⬟</div>
+      <div class="dept-name">Cybersecurity</div>
+      <p class="dept-desc">Operate live threat intelligence networks. Graduates enter the highest-security institutions on earth.</p>
+      <a href="#" class="dept-link">Explore Program <span>→</span></a>
+    </div>
+    <div class="dept-card">
+      <div class="scan-line"></div>
+      <div class="dept-num">06</div>
+      <div class="dept-icon">△</div>
+      <div class="dept-name">Sustainable Energy</div>
+      <p class="dept-desc">Hydrogen cells, fusion research, and next-generation solar. The solutions the planet needs are built here.</p>
+      <a href="#" class="dept-link">Explore Program <span>→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- EVENT TICKER -->
+<div class="events-ticker">
+  <div class="ticker-label">LIVE EVENTS</div>
+  <div class="ticker-track" id="tickerTrack">
+    <span class="ticker-item"><span class="ticker-dot"></span>Quantum Computing Symposium — Hall A — March 15, 2025</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Spring Admissions Deadline — April 30, 2025</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>AI Ethics Conference — Online & Campus — May 3–5</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Scholarship Applications Open — $50M Fund Available</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>International Student Orientation — July 1, 2025</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Industry Connect Fair — 240+ Companies Attending</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Quantum Computing Symposium — Hall A — March 15, 2025</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Spring Admissions Deadline — April 30, 2025</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>AI Ethics Conference — Online & Campus — May 3–5</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Scholarship Applications Open — $50M Fund Available</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>International Student Orientation — July 1, 2025</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Industry Connect Fair — 240+ Companies Attending</span>
+  </div>
+</div>
+
+<!-- CTA BAND -->
+<section class="section" style="padding-top:80px;padding-bottom:80px;">
+  <div class="cta-band">
+    <div class="cta-text">
+      <h2>READY TO <span style="color:var(--cyan);">SHAPE</span> TOMORROW?</h2>
+      <p>Applications for the 2025–2026 cohort are now open. Seats are limited.</p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-primary" onclick="openModal()">Portal Login</button>
+      <a href="#" class="btn-outline">Start Application</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo-text">NEXUS UNIVERSITY</span>
+      <p class="footer-about">Established 1893. Redefining education for the exponential age. Our mission is to cultivate the leaders, thinkers, and creators who will write humanity's next chapter.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Academics</h4>
+      <ul>
+        <li><a href="#">Undergraduate</a></li>
+        <li><a href="#">Postgraduate</a></li>
+        <li><a href="#">PhD Programs</a></li>
+        <li><a href="#">Online Learning</a></li>
+        <li><a href="#">Executive Ed.</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Campus</h4>
+      <ul>
+        <li><a href="#">Student Life</a></li>
+        <li><a href="#">Housing</a></li>
+        <li><a href="#">Sports & Clubs</a></li>
+        <li><a href="#">Health Services</a></li>
+        <li><a href="#">Library</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Press Office</a></li>
+        <li><a href="#">Alumni Network</a></li>
+        <li><a href="#">Careers Portal</a></li>
+        <li><a href="#" onclick="openModal();return false;">Student Login</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Nexus University. All rights reserved. Accredited by the Global University Council.</span>
+    <div style="display:flex;gap:20px">
+      <a href="#" style="font-size:12px;color:rgba(240,246,255,0.3);text-decoration:none;letter-spacing:1px;">Privacy</a>
+      <a href="#" style="font-size:12px;color:rgba(240,246,255,0.3);text-decoration:none;letter-spacing:1px;">Terms</a>
+      <a href="#" style="font-size:12px;color:rgba(240,246,255,0.3);text-decoration:none;letter-spacing:1px;">Accessibility</a>
+    </div>
+  </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">NEXUS UNIVERSITY</div>
+    <h2 class="modal-title">STUDENT PORTAL</h2>
+    <p class="modal-sub">Access your academic dashboard, courses, and resources</p>
+
+    <div class="form-group">
+      <label class="form-label">Student ID / Email</label>
+      <input class="form-input" type="text" placeholder="Enter your student ID or email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••••••">
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(240,246,255,0.5);cursor:pointer">
+        <input type="checkbox" style="accent-color:var(--cyan)"> Remember me
+      </label>
+      <a href="#" style="font-size:12px;color:var(--cyan);text-decoration:none;letter-spacing:1px">Forgot password?</a>
+    </div>
+
+    <button class="btn-primary" style="width:100%;text-align:center;padding:16px;clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);font-size:12px;letter-spacing:3px;">
+      ENTER PORTAL →
+    </button>
+
+    <p class="modal-footer-link">New student? <a href="#">Complete Registration →</a></p>
+  </div>
+</div>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+document.querySelectorAll('a,button,.dept-card,.slide-dot').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursorRing.style.transform = 'translate(-50%,-50%) scale(1.8)'; cursor.style.transform = 'translate(-50%,-50%) scale(0.5)'; });
+  el.addEventListener('mouseleave', () => { cursorRing.style.transform = 'translate(-50%,-50%) scale(1)'; cursor.style.transform = 'translate(-50%,-50%) scale(1)'; });
+});
+
+// Starfield canvas
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+for (let i = 0; i < 220; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.5,
+    speed: Math.random() * 0.3 + 0.05,
+    opacity: Math.random() * 0.8 + 0.1,
+    twinkle: Math.random() * Math.PI * 2
+  });
+}
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.twinkle += 0.015;
+    const op = s.opacity * (0.6 + 0.4 * Math.sin(s.twinkle));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(180,220,255,${op})`;
+    ctx.fill();
+    s.y -= s.speed;
+    if (s.y < -2) { s.y = canvas.height + 2; s.x = Math.random() * canvas.width; }
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// Particles in hero
+const heroParticles = document.getElementById('heroParticles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `
+    left:${Math.random()*100}%;
+    bottom:0;
+    animation-duration:${Math.random()*8+6}s;
+    animation-delay:${Math.random()*8}s;
+    --drift:${(Math.random()-0.5)*80}px;
+    width:${Math.random()*3+1}px;
+    height:${Math.random()*3+1}px;
+    opacity:0;
+  `;
+  heroParticles.appendChild(p);
+}
+
+// Slider logic
+let currentSlide = 0;
+let autoSlideTimer;
+const totalSlides = 4;
+
+function goToSlide(n) {
+  document.getElementById('slide' + currentSlide).classList.remove('active');
+  document.querySelectorAll('.slide-dot')[currentSlide].classList.remove('active');
+  currentSlide = (n + totalSlides) % totalSlides;
+  document.getElementById('slide' + currentSlide).classList.add('active');
+  document.querySelectorAll('.slide-dot')[currentSlide].classList.add('active');
+  document.getElementById('slidesContainer').style.transform = `translateX(-${currentSlide * 100}%)`;
+  // Reset progress bar
+  const prog = document.getElementById('slideProgress');
+  prog.style.animation = 'none';
+  void prog.offsetWidth;
+  prog.style.animation = 'progress 5s linear infinite';
+  resetAutoSlide();
+}
+
+function nextSlide() { goToSlide(currentSlide + 1); }
+function prevSlide() { goToSlide(currentSlide - 1); }
+
+function resetAutoSlide() {
+  clearInterval(autoSlideTimer);
+  autoSlideTimer = setInterval(nextSlide, 5000);
+}
+
+resetAutoSlide();
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+  if (e.key === 'Escape') closeModal();
+});
+
+// Stats counter
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    const duration = 2000;
+    const step = target / (duration / 16);
+    let current = 0;
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = Math.floor(current).toLocaleString() + (el.dataset.count == '98' ? '%' : el.dataset.count == '1893' ? '' : '+');
+      if (current >= target) clearInterval(timer);
+    }, 16);
+  });
+}
+
+const statsObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) { animateCounters(); statsObserver.disconnect(); }
+}, { threshold: 0.5 });
+statsObserver.observe(document.querySelector('.stats-bar'));
+
+// Modal
+function openModal() { document.getElementById('loginModal').classList.add('open'); }
+function closeModal() { document.getElementById('loginModal').classList.remove('open'); }
+function handleOverlayClick(e) { if (e.target === document.getElementById('loginModal')) closeModal(); }
+
+// Card 3D tilt
+document.querySelectorAll('.dept-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `translateY(-8px) rotateX(${y * -6}deg) rotateY(${x * 8}deg)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = 'translateY(0) rotateX(0) rotateY(0)';
+  });
+});
+
+// Touch/swipe support for slider
+let touchStartX = 0;
+const hero = document.querySelector('.hero');
+hero.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+hero.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) dx < 0 ? nextSlide() : prevSlide();
+});
+</script>
+</body>
+</html>
